@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ModernShop | AI Powered E-commerce</title>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo" onclick="router.navigate('home')">Modern<span>Shop</span></div>
+            <div class="nav-links">
+                <a href="#" onclick="router.navigate('home')">Home</a>
+                <a href="#" onclick="router.navigate('products')">Shop</a>
+                <a href="#" onclick="router.navigate('admin')">Admin</a>
+                <div class="cart-icon" onclick="router.navigate('cart')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L20 6H6"></path></svg>
+                    <span id="cart-count">0</span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="app">
+        <!-- Home Page -->
+        <section id="page-home" class="page">
+            <div class="hero">
+                <h1>Elevate Your Style</h1>
+                <p>Discover our curated collection of premium gadgets and accessories.</p>
+                <button class="btn-primary" onclick="router.navigate('products')">Shop Now</button>
+            </div>
+            <div class="featured-section">
+                <h2>Featured Products</h2>
+                <div id="featured-grid" class="product-grid">
+                    <!-- Products injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Products Page -->
+        <section id="page-products" class="page" style="display: none;">
+            <div class="page-header">
+                <h1>All Products</h1>
+                <div class="filters">
+                    <select id="category-filter" onchange="app.filterProducts()">
+                        <option value="all">All Categories</option>
+                        <option value="electronics">Electronics</option>
+                        <option value="accessories">Accessories</option>
+                    </select>
+                </div>
+            </div>
+            <div id="all-products-grid" class="product-grid">
+                    <!-- Products injected by JS -->
+                </div>
+        </section>
+
+        <!-- Product Detail Page -->
+        <section id="page-product-detail" class="page" style="display: none;">
+            <div class="product-detail-container">
+                <div class="product-image">
+                    <img id="detail-img" src="" alt="">
+                </div>
+                <div class="product-info">
+                    <h1 id="detail-title"></h1>
+                    <p id="detail-price" class="price"></p>
+                    <p id="detail-desc"></p>
+                    <div class="qty-selector">
+                        <label>Quantity:</label>
+                        <input type="number" id="detail-qty" value="1" min="1">
+                    </div>
+                    <button class="btn-primary" id="add-to-cart-btn">Add to Cart</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cart Page -->
+        <section id="page-cart" class="page" style="display: none;">
+            <h1>Your Shopping Cart</h1>
+            <div class="cart-container">
+                <div id="cart-items" class="cart-items">
+                    <!-- Items injected by JS -->
+                </div>
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span id="cart-subtotal">$0.00</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total</span>
+                        <span id="cart-total">$0.00</span>
+                    </div>
+                    <button class="btn-primary full-width" onclick="app.checkout()">Checkout</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Dashboard -->
+        <section id="page-admin" class="page" style="display: none;">
+            <div class="page-header">
+                <h1>Admin Dashboard</h1>
+                <div class="admin-stats" id="admin-stats">
+                    <!-- Stats injected by JS -->
+                </div>
+            </div>
+
+            <div class="admin-grid">
+                <div class="admin-card">
+                    <h2>Support Tickets</h2>
+                    <div class="table-wrapper">
+                        <table id="tickets-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>User</th>
+                                    <th>Subject</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tickets-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="admin-card">
+                    <h2>AI Refund Requests</h2>
+                    <div class="table-wrapper">
+                        <table id="refunds-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Order</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="refunds-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="admin-card full-width">
+                    <h2>AI Chat Monitor</h2>
+                    <div class="chat-monitor-container">
+                        <div id="chat-sessions-list" class="sessions-list">
+                            <!-- Sessions injected by JS -->
+                        </div>
+                        <div id="chat-transcript" class="chat-transcript">
+                            <p class="placeholder">Select a session to view the conversation</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating AI Agent Chat -->
+    <div id="ai-chat-container">
+        <div id="chat-window" class="chat-window" style="display: none;">
+            <div class="chat-header">
+                <span>AI Customer Support</span>
+                <div class="chat-header-actions" style="display: flex; gap: 0.5rem; align-items: center;">
+                    <button id="reload-chat" title="new chat" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M3 21v-5h5"></path></svg>
+                    </button>
+                    <button id="close-chat">&times;</button>
+                </div>
+            </div>
+            <div id="chat-messages" class="chat-messages">
+                <div class="message bot">Hello! I'm your AI assistant. How can I help you today?
+                    <div id="chat-suggestions" class="chat-suggestions">
+                    <!-- Suggestions injected by JS -->
+                </div>
+                </div>
+                
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Ask a question...">
+                <button id="send-chat">Send</button>
+            </div>
+        </div>
+        <button id="chat-toggle" class="chat-toggle">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        </button>
+    </div>
+
+  
+</body>
+</html>
+
+
+<style>
+:root {
+    --primary-color: #2563eb;
+    --primary-hover: #1d4ed8;
+    --bg-color: #f8fafc;
+    --text-color: #1e293b;
+    --text-muted: #64748b;
+    --white: #ffffff;
+    --border-color: #e2e8f0;
+    --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --radius: 12px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    line-height: 1.5;
+}
+
+/* Navigation */
+header {
+    background-color: var(--white);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.navbar {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: 800;
+    cursor: pointer;
+    color: var(--text-color);
+}
+
+.logo span {
+    color: var(--primary-color);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: var(--text-color);
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.nav-links a:hover {
+    color: var(--primary-color);
+}
+
+.cart-icon {
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+#cart-count {
+    position: absolute;
+    top: -8px;
+    right: -10px;
+    background-color: var(--primary-color);
+    color: white;
+    font-size: 0.75rem;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+}
+
+/* Pages */
+.page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* Hero Section */
+.hero {
+    text-align: center;
+    padding: 5rem 1rem;
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border-radius: var(--radius);
+    margin-bottom: 3rem;
+}
+
+.hero h1 {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+}
+
+.hero p {
+    font-size: 1.25rem;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+}
+
+/* Product Grid */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 2rem;
+}
+
+.product-card {
+    background: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 1rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow);
+}
+
+.product-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: calc(var(--radius) - 4px);
+    margin-bottom: 1rem;
+}
+
+.product-card h3 {
+    margin-bottom: 0.5rem;
+}
+
+.price {
+    font-weight: 700;
+    color: var(--primary-color);
+    font-size: 1.25rem;
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-hover);
+}
+
+.full-width {
+    width: 100%;
+}
+
+/* Product Detail */
+.product-detail-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    background: var(--white);
+    padding: 2rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+}
+
+.product-image img {
+    width: 100%;
+    border-radius: var(--radius);
+}
+
+.product-info h1 {
+    margin-bottom: 1rem;
+}
+
+.product-info p {
+    margin-bottom: 1.5rem;
+    color: var(--text-muted);
+}
+
+.qty-selector {
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.qty-selector input {
+    width: 60px;
+    padding: 0.5rem;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+}
+
+/* Cart */
+.cart-container {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+}
+
+.cart-items {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.cart-item {
+    background: var(--white);
+    border: 1px solid var(--border-color);
+    padding: 1rem;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.cart-item img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.cart-item-info {
+    flex-grow: 1;
+}
+
+.cart-item-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.cart-summary {
+    background: var(--white);
+    padding: 2rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    height: fit-content;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.summary-row.total {
+    font-weight: 800;
+    font-size: 1.5rem;
+    border-top: 1px solid var(--border-color);
+    padding-top: 1rem;
+    margin-top: 1rem;
+}
+
+/* AI Chat */
+#ai-chat-container {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.chat-window[style*="display: none"] {
+    opacity: 0;
+    transform: scale(0);
+    pointer-events: none;
+}
+
+.chat-window[style*="display: flex"] {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.chat-toggle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.2s;
+}
+
+.chat-toggle:hover {
+    transform: scale(1.1);
+}
+
+.chat-window {
+    width: 350px;
+    height: 500px;
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-origin: bottom right;
+}
+
+.chat-header {
+    background: var(--primary-color);
+    color: white;
+    padding: 1rem;
+    border-radius: var(--radius) var(--radius) 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+}
+
+.chat-header button {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.chat-messages {
+    flex-grow: 1;
+    padding: 1rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.message {
+    max-width: 80%;
+    padding: 0.75rem;
+    border-radius: 12px;
+    font-size: 0.9rem;
+}
+
+.message.bot {
+    background: #f1f5f9;
+    align-self: flex-start;
+    border-bottom-left-radius: 2px;
+}
+
+.typing {
+    display: flex;
+    gap: 4px;
+    padding: 6px 0;
+}
+
+.typing span {
+    width: 8px;
+    height: 8px;
+    background-color: #64748b;
+    border-radius: 50%;
+    display: inline-block;
+    animation: bounce 1.4s infinite ease-in-out both;
+}
+
+.typing span:nth-child(1) { animation-delay: -0.32s; }
+.typing span:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes bounce {
+    0%, 80%, 100% { transform: scale(0.8); }
+    40% { transform: scale(1.2); }
+}
+
+.message.user {
+    background: var(--primary-color);
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 2px;
+}
+
+.chat-suggestions {
+    padding: 0.5rem 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: flex-start;
+}
+
+.suggestion-chip {
+    background: #f1f5f9;
+    border: 1px solid #373737;
+    padding: 0.4rem 0.8rem;
+    border-radius: 5px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    color: var(--text-color);
+    transition: background 0.2s;
+    white-space: nowrap;
+}
+
+.suggestion-chip:hover {
+    background: #e2e8f0;
+    border-color: var(--primary-color);
+}
+
+.chat-input-area {
+    padding: 1rem;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    gap: 0.5rem;
+}
+
+.chat-input-area input {
+    flex-grow: 1;
+    padding: 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}
+
+.chat-input-area button {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* Page Header */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.filters select {
+    padding: 0.5rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+/* Admin Dashboard */
+.admin-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.admin-card {
+    background: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+}
+
+.admin-card.full-width {
+    grid-column: span 2;
+}
+
+.admin-card h2 {
+    margin-bottom: 1.5rem;
+    font-size: 1.25rem;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+th, td {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+th {
+    font-weight: 600;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    text-transform: uppercase;
+}
+
+/* Admin Stats */
+.admin-stats {
+    display: flex;
+    gap: 1rem;
+}
+
+.stat-card {
+    background: var(--white);
+    padding: 1rem 1.5rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow);
+    text-align: center;
+}
+
+.stat-card span {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.stat-card strong {
+    font-size: 1.5rem;
+    color: var(--primary-color);
+}
+
+/* AI Chat Monitor */
+.chat-monitor-container {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 1rem;
+    height: 400px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: #fcfcfc;
+}
+
+.sessions-list {
+    border-right: 1px solid var(--border-color);
+    overflow-y: auto;
+    background: var(--white);
+}
+
+.quick-replies {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.quick-reply-btn {
+    background: #f1f1f1;
+    border: 1px solid balck;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: 0.2s;
+}
+
+.quick-reply-btn:hover {
+    background: #e0e0e0;
+}
+
+.session-item {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.session-item:hover {
+    background: #f1f5f9;
+}
+
+.session-item.active {
+    background: #e2e8f0;
+    font-weight: 600;
+}
+
+.chat-transcript {
+    padding: 1.5rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.chat-transcript .message {
+    max-width: 80%;
+}
+
+.placeholder {
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 50%;
+}
+
+/* Status Badges */
+.badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-open { background: #dcfce7; color: #166534; }
+.badge-pending { background: #fef9c3; color: #854d0e; }
+.badge-closed { background: #f1f5f9; color: #475569; }
+
+@media (max-width: 768px) {
+    .product-detail-container, .cart-container {
+        grid-template-columns: 1fr;
+    }
+    .hero h1 {
+        font-size: 2rem;
+    }
+    .admin-grid {
+        grid-template-columns: 1fr;
+    }
+    .admin-card.full-width {
+        grid-column: span 1;
+    }
+    .chat-monitor-container {
+        grid-template-columns: 1fr;
+    }
+    .sessions-list {
+        height: 150px;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+    }
+}
+
+</style>
+
+
+<script>
+    const products = [
+    { id: 1, name: 'Quantum Headphones', price: 299.99, category: 'electronics', image: '/assets/headphone.jpeg', description: 'Experience sound like never before with our cutting-edge noise cancelling technology.' },
+    { id: 2, name: 'Nebula Smartwatch', price: 199.99, category: 'electronics', image: '/assets/smartwatch.jpeg', description: 'Stay connected and healthy with the Nebula Smartwatch, featuring a vivid AMOLED display.' },
+    { id: 3, name: 'Apex Gaming Mouse', price: 89.99, category: 'accessories', image: '/assets/gamingmouse.jpg', description: 'Ultra-fast response and ergonomic design for the ultimate gaming experience.' },
+    { id: 4, name: 'Titan Mechanical Keyboard', price: 149.99, category: 'accessories', image: 'https://images.unsplash.com/photo-1511467098373-e7277f277aee?w=500', description: 'Clicky, tactile, and durable. The Titan is built for long hours of productivity.' },
+    { id: 5, name: 'Vision Pro VR Headset', price: 599.99, category: 'electronics', image: 'https://images.unsplash.com/photo-1592478436616-87f6686bc39d?w=500', description: 'Step into a new reality with 8K resolution and intuitive motion tracking.' },
+    { id: 6, name: 'Zenith Leather Wallet', price: 45.00, category: 'accessories', image: 'https://images.unsplash.com/photo-1622469813631-63318d9703d2?w=500', description: 'Sleek, minimalist, and crafted from the finest full-grain leather.' },
+];
+
+let cart = [];
+
+// Admin State
+const adminState = {
+    tickets: [
+        { id: 'TKT-101', user: 'John Doe', subject: 'Payment failure at checkout', status: 'Open', priority: 'High' },
+        { id: 'TKT-102', user: 'Jane Smith', subject: 'Wrong size delivered', status: 'In-Progress', priority: 'Medium' },
+        { id: 'TKT-103', user: 'Alice Brown', subject: 'Shipping delay', status: 'Closed', priority: 'Low' },
+    ],
+    refunds: [
+        { id: 'REF-501', order: 'ORD-9921', reason: 'AI suggested return due to compatibility', status: 'Pending' },
+        { id: 'REF-502', order: 'ORD-8842', reason: 'Defective product reported to AI', status: 'Approved' },
+    ],
+    chatSessions: [
+        { id: 'SESS-001', user: 'Guest_1', messages: [
+            { sender: 'user', text: 'Hello' },
+            { sender: 'bot', text: 'Hello! How can I help you find the perfect product today?' },
+            { sender: 'user', text: 'What is your shipping policy?' },
+            { sender: 'bot', text: 'We offer free worldwide shipping on orders over $100!' }
+        ]},
+        { id: 'SESS-002', user: 'Guest_2', messages: [
+            { sender: 'user', text: 'I want a refund' },
+            { sender: 'bot', text: 'I can help with that. Please provide your order number.' },
+            { sender: 'user', text: 'ORD-9921' },
+            { sender: 'bot', text: 'I have generated a refund request REF-501 for your order.' }
+        ]}
+    ]
+};
+
+const router = {
+    navigate: (page, productId = null) => {
+        document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+
+        if (page === 'home') {
+            document.getElementById('page-home').style.display = 'block';
+            app.renderFeatured();
+        } else if (page === 'products') {
+            document.getElementById('page-products').style.display = 'block';
+            app.renderAllProducts();
+        } else if (page === 'product-detail') {
+            document.getElementById('page-product-detail').style.display = 'block';
+            app.renderProductDetail(productId);
+        } else if (page === 'cart') {
+            document.getElementById('page-cart').style.display = 'block';
+            app.renderCart();
+        } else if (page === 'admin') {
+            document.getElementById('page-admin').style.display = 'block';
+            admin.renderDashboard();
+        }
+        window.scrollTo(0, 0);
+    }
+};
+
+const app = {
+    renderFeatured: () => {
+        const grid = document.getElementById('featured-grid');
+        grid.innerHTML = '';
+        products.slice(0, 3).forEach(p => grid.appendChild(app.createProductCard(p)));
+    },
+
+    renderAllProducts: () => {
+        const grid = document.getElementById('all-products-grid');
+        grid.innerHTML = '';
+        products.forEach(p => grid.appendChild(app.createProductCard(p)));
+    },
+
+    filterProducts: () => {
+        const cat = document.getElementById('category-filter').value;
+        const grid = document.getElementById('all-products-grid');
+        grid.innerHTML = '';
+        products.filter(p => cat === 'all' || p.category === cat)
+                .forEach(p => grid.appendChild(app.createProductCard(p)));
+    },
+
+    createProductCard: (p) => {
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.innerHTML = `
+            <img src="${p.image}" alt="${p.name}">
+            <h3>${p.name}</h3>
+            <p class="price">$${p.price}</p>
+            <button class="btn-primary full-width" style="margin-top:1rem">View Detail</button>
+        `;
+        card.onclick = () => router.navigate('product-detail', p.id);
+        return card;
+    },
+
+    renderProductDetail: (id) => {
+        const p = products.find(prod => prod.id === id);
+        document.getElementById('detail-img').src = p.image;
+        document.getElementById('detail-title').innerText = p.name;
+        document.getElementById('detail-price').innerText = `$${p.price}`;
+        document.getElementById('detail-desc').innerText = p.description;
+        document.getElementById('add-to-cart-btn').onclick = () => app.addToCart(p.id);
+    },
+
+    addToCart: (id) => {
+        const p = products.find(prod => prod.id === id);
+        const qty = parseInt(document.getElementById('detail-qty').value) || 1;
+        const existing = cart.find(item => item.id === id);
+
+        if (existing) {
+            existing.qty += qty;
+        } else {
+            cart.push({ ...p, qty });
+        }
+
+        app.updateCartCount();
+        alert(`${p.name} added to cart!`);
+    },
+
+    updateCartCount: () => {
+        document.getElementById('cart-count').innerText = cart.reduce((sum, item) => sum + item.qty, 0);
+    },
+
+    renderCart: () => {
+        const container = document.getElementById('cart-items');
+        container.innerHTML = '';
+
+        if (cart.length === 0) {
+            container.innerHTML = '<p style="text-align:center; padding: 2rem;">Your cart is empty.</p>';
+        } else {
+            cart.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'cart-item';
+                el.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}">
+                    <div class="cart-item-info">
+                        <h3>${item.name}</h3>
+                        <p class="price">$${item.price}</p>
+                    </div>
+                    <div class="cart-item-controls">
+                        <input type="number" value="${item.qty}" min="1" onchange="app.updateCartQty(${item.id}, this.value)">
+                        <button class="btn-secondary" onclick="app.removeFromCart(${item.id})">&times;</button>
+                    </div>
+                `;
+                container.appendChild(el);
+            });
+        }
+        app.calculateTotal();
+    },
+
+    updateCartQty: (id, val) => {
+        const item = cart.find(i => i.id === id);
+        if (item) item.qty = parseInt(val) || 1;
+        app.renderCart();
+        app.updateCartCount();
+    },
+
+    removeFromCart: (id) => {
+        cart = cart.filter(i => i.id !== id);
+        app.renderCart();
+        app.updateCartCount();
+    },
+
+    calculateTotal: () => {
+        const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+        document.getElementById('cart-subtotal').innerText = `$${subtotal.toFixed(2)}`;
+        document.getElementById('cart-total').innerText = `$${subtotal.toFixed(2)}`;
+    },
+
+    checkout: () => {
+        if (cart.length === 0) return alert('Cart is empty!');
+        alert('Order placed successfully! Thank you for shopping with ModernShop.');
+        cart = [];
+        app.updateCartCount();
+        router.navigate('home');
+    }
+};
+
+// Admin Management
+const admin = {
+    renderDashboard: () => {
+        admin.renderStats();
+        admin.renderTickets();
+        admin.renderRefunds();
+        admin.renderChatSessions();
+    },
+
+    renderStats: () => {
+        const stats = document.getElementById('admin-stats');
+        stats.innerHTML = `
+            <div class="stat-card"><span>Tickets</span><strong>${adminState.tickets.length}</strong></div>
+            <div class="stat-card"><span>Refunds</span><strong>${adminState.refunds.length}</strong></div>
+            <div class="stat-card"><span>Sessions</span><strong>${adminState.chatSessions.length}</strong></div>
+        `;
+    },
+
+    renderTickets: () => {
+        const body = document.getElementById('tickets-body');
+        body.innerHTML = '';
+        adminState.tickets.forEach(t => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${t.id}</td>
+                <td>${t.user}</td>
+                <td>${t.subject}</td>
+                <td><span class="badge badge-${t.status.toLowerCase().replace(' ', '-')}">${t.status}</span></td>
+                <td><button class="btn-primary" onclick="admin.updateTicketStatus('${t.id}', 'Closed')">Close</button></td>
+            `;
+            body.appendChild(row);
+        });
+    },
+
+    renderRefunds: () => {
+        const body = document.getElementById('refunds-body');
+        body.innerHTML = '';
+        adminState.refunds.forEach(r => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${r.id}</td>
+                <td>${r.order}</td>
+                <td>${r.reason}</td>
+                <td><span class="badge badge-${r.status.toLowerCase()}">${r.status}</span></td>
+                <td>
+                    <button class="btn-primary" onclick="admin.approveRefund('${r.id}')">Approve</button>
+                    <button class="btn-secondary" onclick="admin.denyRefund('${r.id}')">Deny</button>
+                </td>
+            `;
+            body.appendChild(row);
+        });
+    },
+
+    renderChatSessions: () => {
+        const list = document.getElementById('chat-sessions-list');
+        list.innerHTML = '';
+        adminState.chatSessions.forEach(s => {
+            const el = document.createElement('div');
+            el.className = 'session-item';
+            el.innerText = `${s.user} (${s.id})`;
+            el.onclick = () => admin.viewTranscript(s.id);
+            list.appendChild(el);
+        });
+    },
+
+    viewTranscript: (sessionId) => {
+        const session = adminState.chatSessions.find(s => s.id === sessionId);
+        const transcript = document.getElementById('chat-transcript');
+        transcript.innerHTML = '';
+
+        session.messages.forEach(m => {
+            const msgEl = document.createElement('div');
+            msgEl.className = `message ${m.sender}`;
+            msgEl.innerText = m.text;
+            transcript.appendChild(msgEl);
+        });
+    },
+
+    updateTicketStatus: (id, status) => {
+        const t = adminState.tickets.find(tick => tick.id === id);
+        if (t) t.status = status;
+        admin.renderDashboard();
+    },
+
+    approveRefund: (id) => {
+        const r = adminState.refunds.find(ref => ref.id === id);
+        if (r) r.status = 'Approved';
+        admin.renderDashboard();
+    },
+
+    denyRefund: (id) => {
+        const r = adminState.refunds.find(ref => ref.id === id);
+        if (r) r.status = 'Denied';
+        admin.renderDashboard();
+    },
+};
+
+// AI Chat Logic
+const chat = {
+        
+
+    getBotResponse: async (text) => {
+        let sessionId = localStorage.getItem("session_id");
+
+        if (!sessionId) {
+        sessionId = crypto.randomUUID();
+        localStorage.setItem("session_id", sessionId);
+        }
+        try {
+            const response = await fetch('/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || ''
+                },
+                body: JSON.stringify({ message: text,session_id: sessionId})
+            })
+
+            if (!response.ok) throw new Error('Network response was not ok');
+
+            const data = await response.json();
+            return data
+        } catch (error) {
+            console.error('Chat Error:', error);
+            return 'Sorry, I am having trouble connecting to my brain right now. Please try again in a moment.';
+        }
+    },
+
+    loadHistory: async () => {
+        const sessionId = localStorage.getItem("session_id");
+        if (!sessionId) return;
+
+        try {
+            const response = await fetch(`/chat/history?session_id=${sessionId}`);
+            if (!response.ok) throw new Error('Failed to fetch history');
+
+            const data = await response.json();
+            if (data.messages && data.messages.length > 0) {
+                const messagesContainer = document.getElementById('chat-messages');
+                // Remove the default welcome message and suggestions if history exists
+                messagesContainer.innerHTML = '';
+
+                data.messages.forEach(m => {
+                    chat.appendMessage(m.sender, m.text);
+                });
+
+                // Hide suggestions since we have history
+                const suggestions = document.getElementById('chat-suggestions');
+                if (suggestions) suggestions.style.display = 'none';
+            }
+        } catch (error) {
+            console.error('Error loading chat history:', error);
+        }
+    },
+
+    appendMessage: (sender, text) => {
+        const messages = document.getElementById('chat-messages');
+        const msg = document.createElement('div');
+        msg.className = `message ${sender}`;
+        msg.innerText = text;
+        messages.appendChild(msg);
+        messages.scrollTop = messages.scrollHeight;
+
+        // Log to admin state for monitoring
+        const currentSession = adminState.chatSessions[0];
+        if (currentSession) {
+            currentSession.messages.push({ sender, text });
+        }
+    },
+
+    renderSuggestions: () => {
+        const suggestions = [
+            'Where is my order?',
+            'I want to request a return?',
+            'I want to cancel my order?'
+        ];
+        const container = document.getElementById('chat-suggestions');
+        container.innerHTML = '';
+
+        suggestions.forEach(text => {
+            const chip = document.createElement('div');
+            chip.className = 'suggestion-chip';
+            chip.innerText = text;
+            chip.onclick = async () => {
+                // Simulate typing the text into the input and clicking send
+                const input = document.getElementById('chat-input');
+                const send = document.getElementById('send-chat');
+                input.value = text;
+                send.onclick();
+            };
+            container.appendChild(chip);
+        });
+    },
+
+appendQuickReplies: (text, options) => {
+    const messages = document.getElementById('chat-messages');
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'message bot';
+
+    const textDiv = document.createElement('div');
+    textDiv.innerText = text;
+    wrapper.appendChild(textDiv);
+
+    const buttonsContainer = document.createElement('div');
+    buttonsContainer.className = 'quick-replies';
+
+    options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'quick-reply-btn';
+
+        btn.innerHTML = `
+            <strong>${opt.label}</strong><br/>
+            <small>${opt.description || ''}</small>
+        `;
+
+        btn.onclick = () => {
+            chat.appendMessage('user', opt.value);
+
+            // simulate sending message
+            document.getElementById('chat-input').value = opt.value;
+            document.getElementById('send-chat').onclick();
+        };
+
+        buttonsContainer.appendChild(btn);
+    });
+
+    wrapper.appendChild(buttonsContainer);
+    messages.appendChild(wrapper);
+
+    messages.scrollTop = messages.scrollHeight;
+},
+
+    init: () => {
+        const toggle = document.getElementById('chat-toggle');
+        const window = document.getElementById('chat-window');
+        const close = document.getElementById('close-chat');
+        const reload = document.getElementById('reload-chat');
+        const send = document.getElementById('send-chat');
+        const input = document.getElementById('chat-input');
+
+        chat.renderSuggestions();
+        chat.loadHistory();
+
+        toggle.onclick = () => {
+            const isHidden = window.style.display === 'none';
+            window.style.display = isHidden ? 'flex' : 'none';
+
+            // Force reflow to trigger animation
+            void window.offsetWidth;
+
+            if (isHidden) {
+                window.style.opacity = '1';
+                window.style.transform = 'scale(1)';
+            } else {
+                window.style.opacity = '0';
+                window.style.transform = 'scale(0)';
+            }
+        };
+
+
+        close.onclick = () => {
+            window.style.opacity = '0';
+            window.style.transform = 'scale(0)';
+            setTimeout(() => {
+                window.style.display = 'none';
+            }, 300);
+        };
+
+        reload.onclick = async () => {
+            const sessionId = localStorage.getItem("session_id");
+            if (!sessionId) return;
+
+            try {
+                const response = await fetch('/chat/clear', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || ''
+                    },
+                    body: JSON.stringify({ session_id: sessionId })
+                });
+
+                if (response.ok) {
+                    // Reset chat messages to initial state
+                    const messagesContainer = document.getElementById('chat-messages');
+                    messagesContainer.innerHTML = `
+                        <div class="message bot">Hello! I'm your AI assistant. How can I help you today?
+                            <div id="chat-suggestions" class="chat-suggestions">
+                            <!-- Suggestions injected by JS -->
+                            </div>
+                        </div>
+                    `;
+                    chat.renderSuggestions();
+                } else {
+                    alert('Failed to clear chat history.');
+                }
+            } catch (error) {
+                console.error('Error clearing chat:', error);
+                alert('An error occurred while clearing the chat.');
+            }
+        };
+
+        send.onclick = async () => {
+            const text = input.value.trim();
+            if (!text) return;
+
+            // Hide suggestions on first message
+            const suggestions = document.getElementById('chat-suggestions');
+            if (suggestions) suggestions.style.display = 'none';
+
+            // Disable input and send button
+            send.disabled = true;
+            input.disabled = true;
+
+            chat.appendMessage('user', text);
+            input.value = '';
+
+            // Typing indicator
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+            document.getElementById('chat-messages').appendChild(typingDiv);
+            document.getElementById('chat-messages').scrollTop = document.getElementById('chat-messages').scrollHeight;
+
+            const response = await chat.getBotResponse(text);
+
+typingDiv.remove();
+
+if (response.type === "quick_replies") {
+    chat.appendQuickReplies(response.text, response.options);
+} else {
+    chat.appendMessage('bot', response.reply);
+}
+            // Re-enable input and send button
+            send.disabled = false;
+            input.disabled = false;
+            input.focus();
+        };
+
+        input.onkeypress = (e) => {
+            if (e.key === 'Enter') send.onclick();
+        };
+    },
+};
+
+// Initialize
+window.onload = () => {
+    router.navigate('home');
+    chat.init();
+    app.updateCartCount();
+};
+
+</script>

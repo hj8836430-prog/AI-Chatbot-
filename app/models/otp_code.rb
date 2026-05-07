@@ -1,0 +1,2 @@
+class OtpCode < ApplicationRecord
+end
